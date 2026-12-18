@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="A local LeetGPU-style judge for the leetgpu-challenges GPU programming problem set."
+    />
+    <title>LeetGPU Local</title>
+    <link rel="icon" href="/static/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/static/vendor/codemirror/lib/codemirror.css" />
+    <link rel="stylesheet" href="/static/vendor/codemirror/addon/hint/show-hint.css" />
+    <link rel="stylesheet" href="/static/vendor/codemirror/theme/material-darker.css" />
+    <link rel="stylesheet" href="/static/vendor/katex/katex.min.css" />
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="topbar">
+        <button
+          class="icon-button sidebar-toggle"
+          id="sidebar-toggle"
+          type="button"
+          aria-label="Toggle challenge list"
+          aria-expanded="false"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h16" />
+          </svg>
+        </button>
+        <a class="brand" href="/" aria-label="LeetGPU Local home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32">
+              <defs>
+                <linearGradient id="brand-gradient" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#34d399" />
+                  <stop offset="1" stop-color="#0ea5e9" />
+                </linearGradient>
+              </defs>
+              <rect x="5" y="5" width="22" height="22" rx="6" fill="url(#brand-gradient)" />
+              <path
+                d="M11 11h3v8h7v2h-10V11Z"
+                fill="#07111a"
+              />
+              <path d="M3 12h2M3 20h2M27 12h2M27 20h2M12 3v2M20 3v2M12 27v2M20 27v2" stroke="#34d399" stroke-width="1.6" stroke-linecap="round" />
+            </svg>
+          </span>
+          <span class="brand-text">
+            <span class="brand-name">LeetGPU</span>
+            <span class="brand-badge">LOCAL</span>
+          </span>
+        </a>
+        <div class="topbar-spacer"></div>
+        <div class="env-pills" id="env-pills" aria-label="Runtime environment"></div>
+        <div class="runtime-status" id="judge-status" title="Local judge status">
+          <span class="status-dot"></span>
+          <span id="judge-status-text">Checking GPU</span>
+        </div>
+      </header>
+
+      <div class="layout">
+        <aside class="sidebar" id="sidebar" aria-label="Challenges">
+          <div class="sidebar-head">
+            <div>
+              <div class="eyebrow">Problem set</div>
+              <h2>Challenges</h2>
+            </div>
+            <span class="count-pill" id="challenge-count">—</span>
+          </div>
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" />
+              <path d="m20 20-3.6-3.6" />
+            </svg>
+            <input
+              id="challenge-search"
+              type="search"
+              placeholder="Search by name or number…"
+              autocomplete="off"
+              spellcheck="false"
+              aria-label="Search challenges"
+            />
+          </div>
+          <div class="challenge-list" id="challenge-list">
+            <div class="list-placeholder">Loading challenges…</div>
+          </div>
+          <div class="sidebar-footer">
+            <span class="footer-dot"></span>
+            <span>Local judge · runs in WSL</span>
+          </div>
+        </aside>
+        <button
+          class="sidebar-scrim"
+          id="sidebar-scrim"
+          type="button"
+          aria-label="Close challenge list"
+        ></button>
+
+        <main class="workspace">
+          <section class="problem-pane" id="problem-pane" aria-label="Problem statement">
+            <div class="problem-content">
+              <div class="empty-state" id="problem-empty">
+                <div class="empty-icon">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="4" y="4" width="16" height="16" rx="4" />
+                    <path d="M9 9h2v6h4" />
+                  </svg>
+                </div>
+                <h2>Pick a challenge</h2>
+                <p>Choose a problem from the sidebar to start coding.</p>
+              </div>
+              <div class="problem-inner" id="problem-inner" hidden>
+                <div class="problem-eyebrow" id="problem-eyebrow"></div>
+                <div class="problem-title-row">
+                  <h1 id="problem-title"></h1>
+                  <span class="difficulty-badge" id="problem-difficulty"></span>
+                </div>
+                <div class="problem-meta" id="problem-meta"></div>
+                <article class="statement" id="description"></article>
+              </div>
+            </div>
+          </section>
+
+          <section class="work-pane">
+            <div class="editor-card">
+              <div class="editor-toolbar">
+                <div class="language-tabs" id="language-tabs" role="tablist" aria-label="Language"></div>
+                <div class="editor-actions">
+                  <button
+                    class="btn btn-ghost btn-icon-only"
+                    id="reset-btn"
+                    type="button"
+                    title="Reset to starter code"
+                    aria-label="Reset to starter code"
+                  >
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M3 12a9 9 0 1 0 3-6.7" />
+                      <path d="M3 4v5h5" />
+                    </svg>
+                  </button>
+                  <button class="btn btn-ghost history-trigger" id="history-btn" type="button" title="Submission history" aria-label="Open submission history">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M4 12a8 8 0 1 0 2.6-5.9" />
+                      <path d="M4 4v4.5h4.5" />
+                      <path d="M12 7.5V12l3 1.8" />
+                    </svg>
+                    <span class="history-trigger-label">History</span>
+                  </button>
+                  <button class="btn btn-secondary" id="run-btn" type="button" title="Run correctness tests (Ctrl+Enter)">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="m8 5 11 7-11 7V5Z" />
+                    </svg>
+                    <span>Run</span>
+                  </button>
+                  <button class="btn btn-primary" id="submit-btn" type="button" title="Run tests and benchmark (Ctrl+Shift+Enter)">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="m5 12 4 4L19 6" />
+                    </svg>
+                    <span>Submit</span>
+                  </button>
+                </div>
+              </div>
+              <div class="editor-shell">
+                <textarea id="editor" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Code editor"></textarea>
+              </div>
+              <div class="editor-statusbar">
+                <span class="statusbar-language" id="editor-language">—</span>
+                <span class="dirty-indicator" id="editor-dirty"></span>
+                <span class="statusbar-spacer"></span>
+                <span class="shortcut-hint">Ctrl+Space Hints · Ctrl+Enter Run · Ctrl+Shift+Enter Submit</span>
+              </div>
+            </div>
+
+            <section class="result-card" aria-label="Submission results" aria-live="polite">
+              <div class="result-empty" id="result-empty">
+                <div class="result-empty-icon">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="m7 8 5 4-5 4" />
+                    <path d="M13 17h5" />
+                    <rect x="2.5" y="4" width="19" height="16" rx="4" />
+                  </svg>
+                </div>
+                <h3>Test results</h3>
+                <p>Run your code to check correctness, or submit it for correctness tests and a performance benchmark.</p>
+              </div>
+              <div class="result-running" id="result-running" hidden></div>
+              <div class="result-final" id="result-final" hidden></div>
+            </section>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <div class="history-modal" id="history-modal" hidden>
+      <div class="history-backdrop" id="history-backdrop"></div>
+      <section class="history-dialog" role="dialog" aria-modal="true" aria-labelledby="history-title">
+        <header class="history-head">
+          <div class="history-heading">
+            <div class="eyebrow">Local archive</div>
+            <h2 id="history-title">Submission history</h2>
+            <p class="history-subtitle" id="history-subtitle">Past runs and submissions.</p>
+          </div>
+          <button class="icon-button history-close" id="history-close" type="button" title="Close history" aria-label="Close history">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+          </button>
+        </header>
+        <div class="history-toolbar">
+          <div class="history-filters" id="history-filters" role="group" aria-label="Filter history">
+            <button class="history-filter is-active" type="button" data-history-mode="all">All</button>
+            <button class="history-filter" type="button" data-history-mode="submit">Submit</button>
+            <button class="history-filter" type="button" data-history-mode="run">Run</button>
+          </div>
+          <button class="btn btn-ghost history-refresh" id="history-refresh" type="button" title="Refresh history">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M20 11a8 8 0 1 0-2.4 5.7" />
+              <path d="M20 4v7h-7" />
+            </svg>
+            <span>Refresh</span>
+          </button>
+        </div>
+        <div class="history-content">
+          <div class="history-side">
+            <div class="history-list" id="history-list" aria-label="Saved submissions"></div>
+            <div class="history-list-more" id="history-list-more" hidden>
+              <button class="btn btn-ghost" id="history-more-btn" type="button">Load more</button>
+            </div>
+          </div>
+          <div class="history-detail" id="history-detail">
+            <div class="history-detail-empty">Select a saved run to inspect its code and results.</div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="signature-help" id="signature-help" hidden></div>
+    <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+    <noscript>
+      <div class="noscript">LeetGPU Local needs JavaScript to run.</div>
+    </noscript>
+
+    <script src="/static/vendor/codemirror/lib/codemirror.js"></script>
+    <script src="/static/vendor/codemirror/mode/clike/clike.js"></script>
+    <script src="/static/vendor/codemirror/mode/python/python.js"></script>
+    <script src="/static/vendor/codemirror/addon/edit/matchbrackets.js"></script>
+    <script src="/static/vendor/codemirror/addon/edit/closebrackets.js"></script>
+    <script src="/static/vendor/codemirror/addon/selection/active-line.js"></script>
+    <script src="/static/vendor/codemirror/addon/comment/comment.js"></script>
+    <script src="/static/vendor/codemirror/addon/hint/show-hint.js"></script>
+    <script src="/static/vendor/katex/katex.min.js"></script>
+    <script src="/static/vendor/katex/contrib/auto-render.min.js"></script>
+    <script src="/static/autocomplete.js"></script>
+    <script src="/static/signatures.js"></script>
+    <script src="/static/app.js"></script>
+  </body>
+</html>
